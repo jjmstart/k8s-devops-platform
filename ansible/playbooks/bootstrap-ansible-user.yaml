@@ -1,4 +1,7 @@
 # 一台服务器新加入ansible集群时，创建ansible用户，并将ansible用户的ssh公钥写入到该服务器的authorized_keys中。
+# prerequisites:
+# 1. ansible控制节点上已经存在ansible用户的ssh公钥文件
+# 2. 被控节点可以通过root用户的ssh密码登录
 ---
 - name: bootstrap ansible user
   hosts: servers
@@ -20,7 +23,7 @@
   vars:
     ansible_user: root
     ansible_connection: ssh
-    ansible_host_key_checking: true
+    # ansible_host_key_checking: true
     bootstrap_public_key: "{{ lookup('ansible.builtin.file', ssh_public_key_file) }}"
   
   # 检查ssh公钥文件是否存在
