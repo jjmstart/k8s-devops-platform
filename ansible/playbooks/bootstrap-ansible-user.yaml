@@ -1,0 +1,58 @@
+# 一台服务器新加入ansible集群时，创建ansible用户，并将ansible用户的ssh公钥写入到该服务器的authorized_keys中。
+---
+- name: bootstrap ansible user
+  hosts: servers
+  gather_facts: false
+  become: false
+  vars_files:
+    - ../vars/bootstrap-ansible-user.yaml
+  
+  vars_prompt:
+    - name: "ansible_password"
+      prompt: "Please enter the password for root user on the target server"
+      private: true
+    
+    - name: ssh_public_key_file
+      prompt: "Please enter the path to the ssh public key file for ansible user on the control node"
+      private: false
+      default: "{{ ssh_public_key_file }}"
+  
+  vars:
+    ansible_user: root
+    ansible_connection: ssh
+    ansible_host_key_checking: true
+    bootstrap_public_key: "{{ lookup('ansible.builtin.file', ssh_public_key_file) }}"
+  
+  # 检查ssh公钥文件是否存在
+  pre_tasks:
+    - name: validate ssh public key file exists
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.file', ssh_public_key_file) is not none
+        fail_msg: "The ssh public key file '{{ ssh_public_key_file }}' does not exist on the control node."
+      run_once: true
+
+  tasks:
+    - name: Create ansible user
+      ansible.builtin.user:
+        name: ansible
+        state: present
+        create_home: true
+        shell: /bin/bash
+    
+    - name: Install the control node's ssh public key to the ansible user's authorized_keys
+      ansible.posix.authorized_key:
+        user: ansible
+        key: "{{ bootstrap_public_key }}"
+        state: present
+        manage_dir: true
+        exclusive: false
+    - name: Configure passwordless sudo for ansible user
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/90-ansible
+        content: |
+          ansible ALL=(ALL) NOPASSWD:ALL
+        owner: root
+        group: root
+        mode: '0440'
+        validate: '/usr/sbin/visudo -csf %s'
