@@ -1,0 +1,6 @@
+/.venv/
+.env
+.env.*
+!.env.example
+*.retry
+/ansible/inventory/hosts.local.yaml

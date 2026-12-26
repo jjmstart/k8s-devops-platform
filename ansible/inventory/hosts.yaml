@@ -1,0 +1,22 @@
+---
+# 公开主机清单模板，使用文档示例地址。实际连接地址请配置在 hosts.local.yaml。
+all: 
+  children:
+    servers:
+      hosts:
+        bj-01:
+          ansible_host: 192.0.2.0/24
+        ali-01:
+          ansible_host: 192.0.2.0/24
+        ve-01:
+          ansible_host: 192.0.2.0/24
+        bd-01:
+          ansible_host: 192.0.2.0/24
+        tx-01:
+          ansible_host: 192.0.2.0/24
+        tx-02:
+          ansible_host: 192.0.2.0/24
+        tx-03:
+          ansible_host: 192.0.2.0/24
+
+          
